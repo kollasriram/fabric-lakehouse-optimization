@@ -19,6 +19,8 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
 ## Notebook
 
 - [`Fabric_Lakehouse_Optimization_and_Maintenance_Customer.ipynb`](./Fabric_Lakehouse_Optimization_and_Maintenance_Customer.ipynb)
+- [`Fabric_Lakehouse_Workload_Evidence_Collector.ipynb`](./Fabric_Lakehouse_Workload_Evidence_Collector.ipynb)
+- [Workload-aware extension design](./docs/Fabric_Lakehouse_Workload_Extension_Design.md)
 - [Fabric Spark optimization coverage matrix](./docs/Fabric_Spark_Optimization_Coverage_Matrix.md)
 
 ## Safe usage
@@ -31,6 +33,25 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
 6. Before any mutating run, add exact `lakehouse.schema.table` values to the approval list and review the generated rollback plan.
 
 A default Lakehouse is not required for `audit_only` discovery. It is needed for persistent catalog operations or implementation modes that depend on catalog tables.
+
+## Workload-aware analysis
+
+The optional collector adds group-level recommendations without changing the
+existing per-table assessment:
+
+- collects Lakehouse SQL Query Insights and Fabric Spark monitoring when available;
+- optionally reads semantic-model workspace monitoring;
+- groups evidence by engine and referenced table set;
+- ranks recurring scans, filters, joins, and Spark shuffle groups;
+- persists evidence and recommendations in separate `fabric_workload_*` tables;
+- does not persist raw query text by default;
+- fails softly when telemetry is unavailable;
+- leaves the existing `audit_only`, approval, and maintenance behavior unchanged.
+
+Run the collector after attaching a default Lakehouse, then run the customer
+assessment. Recommendations remain candidates: validate a representative
+workload on a clone, compare correctness and performance, and require exact-table
+approval before any mutation.
 
 ## Run modes
 
