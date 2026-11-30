@@ -104,13 +104,143 @@ This allows recommendations for:
 
 ## Recommendation rules
 
+## Proof requirement
+
+The word **recommendation** is reserved for an action validated against a
+representative workload. Until validation passes, output is labeled
+`VALIDATION_CANDIDATE_ONLY` with `proof_state = NOT_PROVEN`.
+
+Validation must compare an isolated clone or approved table before and after
+one change using identical data, runtime, capacity, cache policy, query set,
+and result-consumption method. Correctness must remain identical, and the
+affected cohort must show repeatable aggregate/P50/P95 improvement without an
+unacceptable regression. Files scanned, bytes read, maintenance time, write
+amplification, and rollback must be recorded.
+
 | Group signal | Recommendation family |
 |---|---|
-| Repeated slow filter on one table | Validate clustering/statistics and predicate pushdown |
+| Repeated slow selective `WHERE` predicate on one table | Validate Liquid Clustering candidate and predicate pushdown |
 | Repeated high-scan SQL table | Validate compaction, file skipping, target sizing, and projections |
-| Multi-table join group | Validate bounded joins, join order, broadcast, clustering/statistics per member, and a serving-table/MLV option |
+| Multi-table join group | Validate bounded joins, join order, broadcast, and statistics; joins alone do not justify clustering |
 | Spark group with high shuffle | Investigate skew, AQE, repartitioning, salting, broadcast, and pre-aggregation |
 | Direct Lake group | Use Delta Analyzer, model/query metrics, V-Order, row-group, framing, and update-pattern evidence |
+
+### Liquid Clustering versus Z-Order
+
+- On Fabric Runtime 2.0, Liquid Clustering is the preferred data-layout
+  candidate because clustering keys are persistent and `OPTIMIZE` is
+  incremental.
+- Liquid Clustering and Z-Order are incompatible on the same table.
+- Select one to four eligible columns from repeated selective `WHERE` filters.
+  Do not infer clustering columns only because they occur frequently in joins.
+- For Runtime 2.0 clustered tables, compare `clusteringQuality()` before and
+  after `OPTIMIZE`; lower overlap/coverage/depth and higher skipping
+  effectiveness support file-skipping potential, but are not query-performance
+  proof.
+- Use Z-Order only for an older-runtime or established Z-Order workflow.
+- Runtime 1.3 Liquid Clustering has full-Z-Cube rewrite behavior below 100 GB
+  and therefore requires explicit write-amplification review.
+
+For TPC-DS `store_sales`, the current evidence identifies recurring date/item
+joins but not sufficiently strong selective predicate evidence. Liquid
+Clustering on `(ss_sold_date_sk, ss_item_sk)` therefore remains unproven until
+the clone can demonstrate files-scanned and measured query improvements.
+
+## Multi-team column selection
+
+A table can have incompatible access patterns across teams. The framework must
+not choose a physical layout from a workspace-wide frequency count alone.
+
+### 1. Segment workloads
+
+Partition observations into independently reportable groups by:
+
+- team or business domain, when the telemetry can identify it safely
+- application, report, notebook, or pipeline
+- engine and execution surface
+- interactive versus batch workload
+- SLA, business criticality, and owner
+- time window, seasonality, and recent-vs-historical usage
+
+Do not persist sensitive user identity by default. Use a pseudonymous or
+application-level segment when raw identity is unnecessary.
+
+### 2. Score columns with workload impact
+
+For every candidate column, retain:
+
+- distinct query shapes using it
+- execution count
+- P50, P95, and aggregate affected duration
+- affected files, bytes, rows, CPU, shuffle, and spill when available
+- observed selectivity or files-skipped proxy
+- predicate type: `WHERE`, join, projection, or group
+- cardinality and supported Delta data type
+- null/statistics coverage
+- SLA/criticality weight
+- recency and recurrence
+
+Never let raw execution count dominate: many cheap queries must not outweigh a
+small number of critical, expensive scans. The implementation should expose the
+weighting inputs and avoid a hidden composite score.
+
+### 3. Distinguish predicate eligibility
+
+Clustering/layout candidates come primarily from repeated selective `WHERE`
+predicates that can drive file skipping. Join, `GROUP BY`, and projection usage
+can inform candidate serving designs and statistics, but do not independently
+justify clustering. A join key is eligible only when selectivity propagates to
+the table scan through a representative query plan.
+
+Choose one to four eligible columns per layout test. More dimensions dilute
+per-column skipping potential and increase maintenance cost.
+
+### 4. Preserve competing team requirements
+
+When teams favor different columns, create explicit alternatives rather than a
+single hidden compromise:
+
+- candidate A: Team A weighted keys
+- candidate B: Team B weighted keys
+- candidate C: combined Pareto keys
+- candidate D: no layout change
+- candidate E: separate serving tables, views, or materialized representations
+
+Report the winning and losing teams for every variant. A workspace aggregate
+alone is not sufficient.
+
+### 5. Use a Pareto and no-regression decision
+
+Promote a layout only when all of the following are true:
+
+1. results are correct for every affected workload group;
+2. aggregate and P50/P95 improve repeatably for the priority cohort;
+3. critical-team regression is within the explicitly approved threshold;
+4. files scanned or bytes read improve for selective queries;
+5. clustering-quality metrics improve where Liquid Clustering is used;
+6. `OPTIMIZE` duration, write amplification, storage, and refresh cost are
+   acceptable;
+7. the same result is observed across repeated runs; and
+8. rollback has been tested.
+
+If no single layout satisfies the teams, do not optimize a shared table by
+voting. Preserve the current layout and validate split serving representations
+or workload-specific query/session changes instead.
+
+### 6. Required output
+
+Every column-layout candidate must include:
+
+- source workload segments and representative queries
+- candidate columns and why each is predicate-eligible
+- columns excluded because they were join/projection-only
+- per-team baseline and treatment results
+- weighted workspace impact
+- regressions and affected owners
+- alternative layouts tested
+- files/bytes, clustering quality, maintenance cost, and rollback
+- final state: `PROVEN_RECOMMENDATION`, `NO_BENEFIT`, `ADVERSE`,
+  `UNSUPPORTED`, or `SPLIT_SERVING_REQUIRED`
 
 ## Safety and privacy
 
