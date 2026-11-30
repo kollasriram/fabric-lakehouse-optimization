@@ -146,6 +146,14 @@ joins but not sufficiently strong selective predicate evidence. Liquid
 Clustering on `(ss_sold_date_sk, ss_item_sk)` therefore remains unproven until
 the clone can demonstrate files-scanned and measured query improvements.
 
+The first clone A/B attempt did not demonstrate that improvement. With NEE
+disabled, the unclustered clone completed 55/55 timings, while the
+Liquid-clustered clone completed 7/55 on both 4 GiB and 8 GiB
+`spark.driver.maxResultSize` attempts. The clustered treatment was therefore
+classified `UNSUPPORTED` / `NO_VALID_RESULT`; it was not promoted to a
+recommendation. This evidence is retained to prevent a generic Spark Advisor
+Z-Order/clustering suggestion from being treated as performance proof.
+
 ## Multi-team column selection
 
 A table can have incompatible access patterns across teams. The framework must
