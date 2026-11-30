@@ -146,6 +146,18 @@ joins but not sufficiently strong selective predicate evidence. Liquid
 Clustering on `(ss_sold_date_sk, ss_item_sk)` therefore remains unproven until
 the clone can demonstrate files-scanned and measured query improvements.
 
+File-size target experiments did not remove the failure:
+
+- 1.0 GiB target: clustered smoke completed 1/3 queries.
+- 1.47 GiB target: clustered smoke completed 1/3 queries.
+- unclustered baseline: completed 3/3 queries.
+- increasing `spark.driver.maxResultSize` from 4 to 8 to 16 GiB only shifted
+  the driver-metadata ceiling; clustered Q3/Q7 still exceeded it.
+
+These variants remain `UNSUPPORTED / NO_VALID_RESULT`. The framework's
+scale-up gate blocks an expensive F64 run whenever representative F16 smoke
+queries fail.
+
 The first clone A/B attempt did not demonstrate that improvement. With NEE
 disabled, the unclustered clone completed 55/55 timings, while the
 Liquid-clustered clone completed 7/55 on both 4 GiB and 8 GiB
@@ -153,6 +165,31 @@ Liquid-clustered clone completed 7/55 on both 4 GiB and 8 GiB
 classified `UNSUPPORTED` / `NO_VALID_RESULT`; it was not promoted to a
 recommendation. This evidence is retained to prevent a generic Spark Advisor
 Z-Order/clustering suggestion from being treated as performance proof.
+
+## Proven Q49 diagnostic recommendation
+
+The validated Q49 result is a **statistics and execution-plan recommendation**,
+not a layout recommendation:
+
+1. Refresh CBO statistics before diagnosing joins after clones, large writes,
+   or maintenance.
+2. Compare AQE broadcast on/off for the representative query.
+3. Keep NEE and table layout as separate variables.
+4. Validate the same unordered result/checksum in every variant.
+
+Measured Q49 evidence after statistics refresh:
+
+| NEE | Broadcast | Duration |
+|---|---|---:|
+| Off | On | 57.05 s |
+| Off | Off | 153.33 s |
+| On | On | 224.85 s |
+| On | Off | 60.52 s |
+
+Before statistics refresh, the NEE-off variants took 209–225 s. Therefore the
+proven optimization is `ANALYZE TABLE` plus runtime-specific join-plan
+validation. The framework must not emit a blanket broadcast rule or a
+clustering rule from this evidence.
 
 ## Multi-team column selection
 
