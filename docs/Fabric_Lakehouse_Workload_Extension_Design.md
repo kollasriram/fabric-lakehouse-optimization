@@ -191,6 +191,24 @@ proven optimization is `ANALYZE TABLE` plus runtime-specific join-plan
 validation. The framework must not emit a blanket broadcast rule or a
 clustering rule from this evidence.
 
+Five-run repeatability refined the runtime-specific policy:
+
+| NEE | Broadcast threshold | Median |
+|---|---:|---:|
+| Off | -1 | 181.34 s |
+| Off | 1 MiB | 44.08 s |
+| Off | 10 MiB | 41.90 s |
+| Off | 100 MiB | 47.10 s |
+| On | -1 | 54.65 s |
+| On | 1 MiB | 33.86 s |
+| On | 10 MiB | 33.07 s |
+| On | 100 MiB | 34.55 s |
+
+All variants returned the same unordered 100-row checksum. For Q49, a bounded
+10 MiB threshold was the repeatable best setting in both execution modes. The
+framework should not promote that threshold globally: retain it as a
+query-family recommendation and revalidate for other join shapes.
+
 ## Multi-team column selection
 
 A table can have incompatible access patterns across teams. The framework must
