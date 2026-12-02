@@ -14,7 +14,7 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
   - validation procedure and runnable starter code
   - success criteria and rollback guidance
 - Supports controlled maintenance modes with exact-table approvals
-- Runs in `audit_only` mode by default and makes no table changes
+- Runs in `audit_only` mode by default: no assessed source tables are changed; assessment evidence and implementation plans are saved to the attached results Lakehouse
 
 ## Notebooks
 
@@ -34,6 +34,9 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
    - The notebook does not automatically create or select a replacement results Lakehouse.
 4. Run `Lakehouse_Table_Workload_Assessment` first to collect workload evidence.
 5. Keep `run_mode = "audit_only"` and run `Lakehouse_Table_Health_Assessment`.
+   - `persist_audit_to_delta = True` saves health evidence to `lakehouse_optimization_audit_log`.
+   - `persist_implementation_plan_to_delta = True` saves the actionable assessment to `lakehouse_optimization_implementation_plan`.
+   - These writes go only to the attached results Lakehouse; saving an assessment does not approve or execute source-table maintenance.
 6. Read the output in order:
    - **Step 6:** estate and Lakehouse priority overview
    - **Step 7:** consolidated table-level findings, recommended action, owner, approval, validation, rollback, and candidate SQL
