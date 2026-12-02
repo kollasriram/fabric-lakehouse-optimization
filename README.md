@@ -27,7 +27,11 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
 
 1. Import both notebooks into a Microsoft Fabric workspace.
 2. Review the prerequisites and Step 1 parameters.
-3. Attach a dedicated writable results Lakehouse, recommended name `Lakehouse_Optimization_Results`, as the default Lakehouse for both notebooks.
+3. Rebind the notebooks to a Lakehouse in the destination workspace. Create or attach a dedicated writable results Lakehouse, recommended name `Lakehouse_Optimization_Results`.
+   - An imported notebook may retain or display an unavailable Lakehouse binding from the source workspace; it is not usable in the destination workspace until reattached.
+   - The table-health assessment can perform workspace-wide discovery in `audit_only` mode without a default Lakehouse.
+   - A valid default Lakehouse is required for persisted result tables, workload-group lookup, catalog-based operations such as `ANALYZE TABLE`, and mutating maintenance workflows.
+   - The notebook does not automatically create or select a replacement results Lakehouse.
 4. Run `Lakehouse_Table_Workload_Assessment` first to collect workload evidence.
 5. Keep `run_mode = "audit_only"` and run `Lakehouse_Table_Health_Assessment`.
 6. Read the output in order:
