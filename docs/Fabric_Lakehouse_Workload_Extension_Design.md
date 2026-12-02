@@ -21,7 +21,7 @@ New behavior:
 
 ## Artifacts
 
-### `Fabric_Lakehouse_Workload_Evidence_Collector.ipynb`
+### `Lakehouse_Table_Workload_Assessment.ipynb`
 
 Runs in a Lakehouse-attached Fabric notebook and writes:
 

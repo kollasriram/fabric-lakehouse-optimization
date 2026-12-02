@@ -2,7 +2,7 @@
 
 Scope: current Microsoft Learn Fabric Spark/Data Engineering guidance reviewed on 2026-11-23 and reconciled with:
 
-- `Fabric_Lakehouse_Optimization_and_Maintenance_Customer.ipynb`
+- `Lakehouse_Table_Health_Assessment.ipynb`
 - `Fabric_Lakehouse_Optimization_Validation.ipynb`
 
 Evidence class meanings:

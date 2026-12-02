@@ -16,23 +16,24 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
 - Supports controlled maintenance modes with exact-table approvals
 - Runs in `audit_only` mode by default and makes no table changes
 
-## Notebook
+## Notebooks
 
-- [`Fabric_Lakehouse_Optimization_and_Maintenance_Customer.ipynb`](./Fabric_Lakehouse_Optimization_and_Maintenance_Customer.ipynb)
-- [`Fabric_Lakehouse_Workload_Evidence_Collector.ipynb`](./Fabric_Lakehouse_Workload_Evidence_Collector.ipynb)
+- [`Lakehouse_Table_Health_Assessment.ipynb`](./Lakehouse_Table_Health_Assessment.ipynb)
+- [`Lakehouse_Table_Workload_Assessment.ipynb`](./Lakehouse_Table_Workload_Assessment.ipynb)
 - [Workload-aware extension design](./docs/Fabric_Lakehouse_Workload_Extension_Design.md)
 - [Fabric Spark optimization coverage matrix](./docs/Fabric_Spark_Optimization_Coverage_Matrix.md)
 
 ## Safe usage
 
-1. Import the notebook into a Microsoft Fabric workspace.
+1. Import both notebooks into a Microsoft Fabric workspace.
 2. Review the prerequisites and Step 1 parameters.
-3. Leave `run_mode = "audit_only"` for the initial assessment.
-4. Run all cells in order.
-5. Treat findings as candidates and validate them against the real workload.
-6. Before any mutating run, add exact `lakehouse.schema.table` values to the approval list and review the generated rollback plan.
+3. Attach a dedicated writable results Lakehouse, recommended name `Lakehouse_Optimization_Results`, as the default Lakehouse for both notebooks.
+4. Run `Lakehouse_Table_Workload_Assessment` first to collect workload evidence.
+5. Keep `run_mode = "audit_only"` and run `Lakehouse_Table_Health_Assessment`.
+6. Treat findings as candidates and validate them against the real workload.
+7. Before any mutating run, add exact `lakehouse.schema.table` values to the approval list and review the generated rollback plan.
 
-A default Lakehouse is not required for `audit_only` discovery. It is needed for persistent catalog operations or implementation modes that depend on catalog tables.
+The attached Lakehouse is the output destination; workspace-wide discovery is not limited to that Lakehouse.
 
 ## Workload-aware analysis
 
