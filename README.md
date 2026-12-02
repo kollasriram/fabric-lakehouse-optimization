@@ -18,8 +18,8 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
 
 ## Notebooks
 
-- [`Lakehouse_Table_Health_Assessment.ipynb`](./Lakehouse_Table_Health_Assessment.ipynb)
-- [`Lakehouse_Table_Workload_Assessment.ipynb`](./Lakehouse_Table_Workload_Assessment.ipynb)
+- [`Lakehouse_Table_Health_Assessment.ipynb`](./Lakehouse_Table_Health_Assessment.ipynb) — **Ready to use:** clean, read-only-first assessment notebook for Lakehouse table health.
+- [`Lakehouse_Table_Workload_Assessment.ipynb`](./Lakehouse_Table_Workload_Assessment.ipynb) — **Under development and testing:** optional experimental workload-evidence notebook.
 - [Workload-aware extension design](./docs/Fabric_Lakehouse_Workload_Extension_Design.md)
 - [Fabric Spark optimization coverage matrix](./docs/Fabric_Spark_Optimization_Coverage_Matrix.md)
 
