@@ -30,14 +30,22 @@ A safe, reusable Microsoft Fabric notebook for assessing Lakehouses and producin
 3. Attach a dedicated writable results Lakehouse, recommended name `Lakehouse_Optimization_Results`, as the default Lakehouse for both notebooks.
 4. Run `Lakehouse_Table_Workload_Assessment` first to collect workload evidence.
 5. Keep `run_mode = "audit_only"` and run `Lakehouse_Table_Health_Assessment`.
-6. Treat findings as candidates and validate them against the real workload.
-7. Before any mutating run, add exact `lakehouse.schema.table` values to the approval list and review the generated rollback plan.
+6. Read the output in order:
+   - **Step 6:** estate and Lakehouse priority overview
+   - **Step 7:** consolidated table-level findings, recommended action, owner, approval, validation, rollback, and candidate SQL
+   - **Step 8 (optional):** detailed implementation backlog for formal change control or export
+7. Treat findings as candidates and validate them against the real workload.
+8. Before any mutating run, add exact `lakehouse.schema.table` values to the approval list and review the generated rollback plan.
+
+Step 8 is hidden by default with `show_optional_implementation_backlog = False`. Enable it only when detailed implementation control records are required.
 
 The attached Lakehouse is the output destination; workspace-wide discovery is not limited to that Lakehouse.
 
 ## Workload-aware analysis
 
-The optional collector adds group-level recommendations without changing the
+> **Status: Under development and testing.** The workload-aware assessment is not yet complete and its recommendations should be treated as experimental until further validation.
+
+The optional **Lakehouse Table Workload Assessment** notebook adds group-level recommendations without changing the
 existing per-table assessment:
 
 - collects Lakehouse SQL Query Insights and Fabric Spark monitoring when available;
@@ -49,7 +57,7 @@ existing per-table assessment:
 - fails softly when telemetry is unavailable;
 - leaves the existing `audit_only`, approval, and maintenance behavior unchanged.
 
-Run the collector after attaching a default Lakehouse, then run the customer
+Run the workload assessment after attaching a default Lakehouse, then run the health
 assessment. Recommendations remain candidates: validate a representative
 workload on a clone, compare correctness and performance, and require exact-table
 approval before any mutation.
